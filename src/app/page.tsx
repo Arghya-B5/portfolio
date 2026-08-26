@@ -1,69 +1,144 @@
+"use client";
+
+import { motion } from "framer-motion";
 import Image from "next/image";
+import {
+  ArrowUpRight,
+  BrainCircuit,
+  Cloud,
+  ChevronDown,
+  CircleDot,
+  Code2,
+  BarChart3,
+  Database,
+  Download,
+  Layers,
+  Code2 as GithubIcon,
+  Network as LinkedinIcon,
+  Mail,
+  Menu,
+  Phone,
+  Network,
+  Send,
+  ScanSearch,
+  Server,
+  Sparkles,
+  WandSparkles,
+  X,
+} from "lucide-react";
+import { useState } from "react";
+import type { ReactNode } from "react";
+import type { SimpleIcon } from "simple-icons";
+import { siDocker, siDvc, siFastapi, siGit, siGithub, siHuggingface, siKeras, siLangchain, siMlflow, siNumpy, siPandas, siPython, siPytorch, siScikitlearn, siStreamlit, siTensorflow } from "simple-icons";
+
+const accentSkills = ["Python", "Machine Learning", "Deep Learning", "LLMs", "RAG", "AI Agents"];
+
+const skillGroups = [
+  { title: "Data Science", icon: Database, items: ["Python", "NumPy", "Pandas", "Matplotlib", "Seaborn", "SQL", "EDA", "Data Cleaning", "Feature Engineering", "Statistical Analysis", "Data Visualization"] },
+  { title: "Machine Learning", icon: BrainCircuit, items: ["Linear Regression", "Logistic Regression", "Decision Trees", "Random Forest", "XGBoost", "SVM", "KNN", "Clustering", "PCA", "Ensemble Learning", "Hyperparameter Tuning", "Cross Validation", "Model Evaluation", "SMOTE"] },
+  { title: "Deep Learning", icon: Network, items: ["Neural Networks", "CNN", "Transfer Learning", "TensorFlow", "Keras", "Computer Vision", "NLP"] },
+  { title: "Generative AI", icon: Sparkles, items: ["LLMs", "Prompt Engineering", "Embeddings", "RAG", "Vector Databases", "LangChain", "AI Agents", "Agentic AI", "Tool Calling", "LLM Application Development"] },
+  { title: "Backend & Deployment", icon: Code2, items: ["FastAPI", "Streamlit", "REST APIs", "Docker", "Git", "GitHub"] },
+  { title: "Cloud & MLOps", icon: CircleDot, items: ["AWS", "Model Deployment", "CI/CD", "MLOps"] },
+];
+
+const featuredProjects: { number: string; category: string; type: string; title: string; subtitle: string; description: string; problem: string; solution: string; features: string[]; github: string; technologies: { name: string; icon?: SimpleIcon; fallback?: typeof Database }[]; architecture: string[] }[] = [
+  { number: "01", category: "Deep Learning", type: "DEEP LEARNING · COMPUTER VISION", title: "VisionCaption Model", subtitle: "Deep Learning Image Captioning System", description: "An AI-powered image captioning project using Computer Vision and Deep Learning to generate meaningful natural-language descriptions from images.", problem: "Images contain rich visual information, but that information is not immediately available as natural language.", solution: "A computer vision and deep learning pipeline that processes an input image and generates a natural-language caption.", features: ["Image input", "CNN feature extraction", "Natural-language caption generation"], github: "https://github.com/Arghya-B5/image_caption-I", technologies: [{ name: "Python", icon: siPython }, { name: "TensorFlow", icon: siTensorflow }, { name: "Keras", icon: siKeras }, { name: "CNN", fallback: BrainCircuit }, { name: "Computer Vision", fallback: CircleDot }, { name: "Deep Learning", fallback: Network }, { name: "Streamlit", icon: siStreamlit }], architecture: ["Image", "CNN", "Feature Extraction", "Caption Generation", "Caption"] },
+  { number: "02", category: "Generative AI", type: "GENERATIVE AI · RAG · LLM", title: "MediRAG Bot", subtitle: "RAG-Powered Medical Knowledge Assistant", description: "An LLM-powered medical knowledge assistant using Retrieval-Augmented Generation to retrieve relevant information from a knowledge base and provide contextual responses.", problem: "Users need to find relevant information in a knowledge base before an LLM can provide contextual responses.", solution: "A retrieval-augmented workflow that embeds a user question, searches for relevant context, and passes that context to an LLM.", features: ["Question embedding", "Vector search", "Contextual LLM responses"], github: "https://github.com/Arghya-B5/Medical-Chatbot-RAG-", technologies: [{ name: "Python", icon: siPython }, { name: "LLM", fallback: Sparkles }, { name: "RAG", fallback: Network }, { name: "LangChain", icon: siLangchain }, { name: "Embeddings", fallback: CircleDot }, { name: "Vector Database", fallback: Database }, { name: "NLP", fallback: BrainCircuit }, { name: "Streamlit", icon: siStreamlit }], architecture: ["Documents", "Chunking", "Embeddings", "Vector Database", "Retriever", "LLM", "Answer"] },
+  { number: "03", category: "Agentic AI", type: "AGENTIC AI · LLM · LANGGRAPH", title: "TripMind AI", subtitle: "Agentic AI Travel Planning with LangGraph", description: "An AI-powered travel planning application using LangGraph and LLM-based agent workflows to generate structured travel plans.", problem: "Travel planning can require several connected steps, from interpreting a request to organizing a structured plan.", solution: "An LLM-based agent workflow using LangGraph to move through planning, tools or APIs, and reasoning steps.", features: ["User request handling", "Agent planning workflow", "Structured travel plan generation"], github: "https://github.com/Arghya-B5/AI-TravelPlanning_LangGraph", technologies: [{ name: "Python", icon: siPython }, { name: "LangGraph", fallback: Network }, { name: "LangChain", icon: siLangchain }, { name: "LLM", fallback: Sparkles }, { name: "AI Agents", fallback: BrainCircuit }, { name: "Agentic AI", fallback: CircleDot }, { name: "Tool Calling", fallback: Code2 }, { name: "APIs", fallback: Cloud }], architecture: ["User Request", "AI Agent", "Planning", "Tools / APIs", "Reasoning", "Travel Plan"] },
+];
+
+const journeyStages: { number: string; title: string; subtitle: string; icon?: SimpleIcon; fallback?: typeof Database; topics: string[] }[] = [
+  { number: "01", title: "Python", subtitle: "Foundation of AI & Data Science", icon: siPython, topics: ["Python fundamentals", "Object-oriented programming", "Functions and modules", "Exception and file handling", "APIs and virtual environments", "NumPy and Pandas"] },
+  { number: "02", title: "Data Science", subtitle: "Turning raw data into insights", fallback: BarChart3, topics: ["Data collection", "Cleaning and preprocessing", "Exploratory data analysis", "Statistical analysis", "Visualization", "Feature engineering", "Missing values and outliers", "Encoding, scaling, and SMOTE"] },
+  { number: "03", title: "Machine Learning", subtitle: "Learning patterns from data", icon: siScikitlearn, topics: ["Linear and logistic regression", "Decision trees and random forests", "SVM, KNN, and Naive Bayes", "XGBoost", "K-Means, clustering, and PCA", "Train/test split and cross validation", "Tuning and model evaluation", "Bias, variance, and overfitting"] },
+  { number: "04", title: "Deep Learning", subtitle: "Learning complex representations", icon: siTensorflow, topics: ["Neural networks and perceptrons", "Forward and backpropagation", "Activation and loss functions", "Optimizers and gradient descent", "Regularization, dropout, and normalization", "CNNs and image classification", "Transfer learning", "NLP and sequence modeling"] },
+  { number: "05", title: "Generative AI", subtitle: "Building AI that generates", icon: siLangchain, topics: ["Generative models and transformers", "Prompt engineering", "LLM applications", "Embeddings and vector databases", "RAG and AI assistants", "AI agents and tool calling", "Context, tokens, and inference", "Fine-tuning concepts"] },
+  { number: "06", title: "LLMs", subtitle: "Working with large language models", fallback: BrainCircuit, topics: ["Transformer architecture", "Attention and self-attention", "Multi-head attention", "Tokenization and embeddings", "Context windows", "System and user prompts", "Structured output and function calling", "Memory and LLM evaluation"] },
+  { number: "07", title: "RAG", subtitle: "Giving LLMs external knowledge", fallback: Network, topics: ["Document loading and text extraction", "Chunking and metadata", "Embeddings", "Vector and similarity search", "Top-K retrieval", "Context injection and prompt construction", "Retriever and generation flow", "LangChain and embedding models"] },
+  { number: "08", title: "AI Agents", subtitle: "From AI models to workflows", fallback: Network, topics: ["Agent workflows", "Tool and function calling", "Planning and reasoning", "Memory and agent state", "Multi-step tasks", "Workflow orchestration", "LangGraph and LangChain", "Human-in-the-loop concepts"] },
+  { number: "09", title: "Deployment & MLOps", subtitle: "From model to production", icon: siMlflow, topics: ["Experiment and model tracking", "Data and model versioning", "Model registry and monitoring", "MLflow, DVC, and DagsHub", "FastAPI, Streamlit, and REST APIs", "Docker and AWS", "Git, GitHub, and CI/CD", "Environment management and reproducibility"] },
+];
+type SkillTool = { name: string; category: string; description: string; icon?: SimpleIcon; fallback?: typeof Database };
+const skillTools: SkillTool[] = [
+  { name: "Python", category: "Data Science", description: "Programming", icon: siPython }, { name: "NumPy", category: "Data Science", description: "Numerical computing", icon: siNumpy }, { name: "Pandas", category: "Data Science", description: "Data analysis", icon: siPandas }, { name: "Matplotlib", category: "Data Science", description: "Data visualization", fallback: BarChart3 }, { name: "Seaborn", category: "Data Science", description: "Statistical graphics", fallback: Network }, { name: "SQL", category: "Data Science", description: "Querying data", fallback: Database },
+  { name: "Scikit-learn", category: "ML", description: "Classical machine learning", icon: siScikitlearn }, { name: "XGBoost", category: "ML", description: "Gradient boosting", fallback: BrainCircuit }, { name: "Linear Regression", category: "ML", description: "Predictive modeling", fallback: BarChart3 }, { name: "Logistic Regression", category: "ML", description: "Classification modeling", fallback: CircleDot }, { name: "Decision Tree", category: "ML", description: "Tree-based modeling", fallback: Network }, { name: "Random Forest", category: "ML", description: "Ensemble modeling", fallback: Network }, { name: "SVM", category: "ML", description: "Margin-based learning", fallback: CircleDot }, { name: "KNN", category: "ML", description: "Nearest-neighbor learning", fallback: CircleDot }, { name: "Naive Bayes", category: "ML", description: "Probabilistic classification", fallback: BrainCircuit }, { name: "PCA", category: "ML", description: "Dimensionality reduction", fallback: BarChart3 }, { name: "Clustering", category: "ML", description: "Unsupervised learning", fallback: Network }, { name: "SMOTE", category: "ML", description: "Imbalanced data", fallback: CircleDot },
+  { name: "TensorFlow", category: "Deep Learning", description: "Deep learning", icon: siTensorflow }, { name: "Keras", category: "Deep Learning", description: "Neural networks", icon: siKeras }, { name: "PyTorch", category: "Deep Learning", description: "Deep learning", icon: siPytorch }, { name: "Neural Networks", category: "Deep Learning", description: "Learning representations", fallback: Network }, { name: "CNN", category: "Deep Learning", description: "Visual feature learning", fallback: BrainCircuit }, { name: "Transfer Learning", category: "Deep Learning", description: "Reusable representations", fallback: Layers }, { name: "Computer Vision", category: "Deep Learning", description: "Understanding images", fallback: ScanSearch }, { name: "NLP", category: "Deep Learning", description: "Language processing", fallback: WandSparkles },
+  { name: "LangChain", category: "GenAI", description: "LLM applications", icon: siLangchain }, { name: "LangGraph", category: "GenAI", description: "Agent workflows", fallback: Network }, { name: "Hugging Face", category: "GenAI", description: "Open AI models", icon: siHuggingface }, { name: "OpenAI", category: "GenAI", description: "Generative models", fallback: Sparkles }, { name: "LLM", category: "GenAI", description: "Language models", fallback: BrainCircuit }, { name: "RAG", category: "GenAI", description: "Grounded retrieval", fallback: Network }, { name: "Embeddings", category: "GenAI", description: "Semantic representations", fallback: CircleDot }, { name: "Vector Databases", category: "GenAI", description: "Semantic search", fallback: Database }, { name: "Prompt Engineering", category: "GenAI", description: "Instruction design", fallback: WandSparkles }, { name: "AI Agents", category: "GenAI", description: "Tool-using systems", fallback: BrainCircuit }, { name: "Agentic AI", category: "GenAI", description: "Multi-step workflows", fallback: Network }, { name: "Tool Calling", category: "GenAI", description: "External tool access", fallback: Code2 },
+  { name: "MLflow", category: "MLOps", description: "Experiment tracking · Model management", icon: siMlflow }, { name: "DVC", category: "MLOps", description: "Data versioning · Model versioning", icon: siDvc }, { name: "DagsHub", category: "MLOps", description: "ML collaboration · Experiment management", fallback: Network }, { name: "Docker", category: "MLOps", description: "Containerization", icon: siDocker }, { name: "AWS", category: "MLOps", description: "Cloud infrastructure", fallback: Cloud }, { name: "Git", category: "MLOps", description: "Version control", icon: siGit }, { name: "GitHub", category: "MLOps", description: "Code collaboration", icon: siGithub }, { name: "Experiment Tracking", category: "MLOps", description: "Comparing model runs", fallback: BarChart3 }, { name: "Data Versioning", category: "MLOps", description: "Tracking dataset changes", fallback: Database }, { name: "Model Versioning", category: "MLOps", description: "Tracking model artifacts", fallback: Layers }, { name: "Model Management", category: "MLOps", description: "Organizing model lifecycle", fallback: CircleDot }, { name: "Model Deployment", category: "MLOps", description: "Serving trained models", fallback: Cloud }, { name: "CI/CD", category: "MLOps", description: "Continuous delivery", fallback: Code2 }, { name: "MLOps", category: "MLOps", description: "Reliable ML lifecycle", fallback: Network },
+  { name: "FastAPI", category: "Backend", description: "Python APIs", icon: siFastapi }, { name: "Streamlit", category: "Backend", description: "Data apps", icon: siStreamlit }, { name: "REST API", category: "Backend", description: "Service interfaces", fallback: Code2 }, { name: "Backend Development", category: "Backend", description: "Application services", fallback: Server }, { name: "AI Application Development", category: "Backend", description: "Practical AI systems", fallback: Sparkles },
+];
+
+const mlopsWorkflow = ["Data", "DVC", "Training", "MLflow", "Experiment Tracking", "Model Registry", "DagsHub", "Collaboration", "Deployment"];
+const skillFilters = ["All", "Data Science", "ML", "Deep Learning", "GenAI", "MLOps", "Backend"];
+
+function PortraitFrame({ small = false }: { small?: boolean }) {
+  const [photoMissing, setPhotoMissing] = useState(false);
+
+  return (
+    <div className={`portrait-frame ${small ? "portrait-small" : ""}`}>
+      <div className="portrait-grid" />
+      {!photoMissing && <Image className="profile-photo" src="/Arghya 1 (1) (1).jpg" alt="Arghya Biswas" fill sizes={small ? "290px" : "350px"} onError={() => setPhotoMissing(true)} />}
+      {photoMissing && <div className="portrait-initials">AB</div>}
+      <div className="portrait-label"><span className="status-dot" /> {photoMissing ? "Photo could not be loaded" : "Arghya Biswas"}</div>
+    </div>
+  );
+}
+
+function SectionHeading({ eyebrow, title, copy }: { eyebrow: string; title: ReactNode; copy?: string }) {
+  return <div className="section-heading"><p className="eyebrow">{eyebrow}</p><h2>{title}</h2>{copy && <p className="section-copy">{copy}</p>}</div>;
+}
+
+function ToolLogo({ icon, fallback: Fallback }: { icon?: SimpleIcon; fallback?: typeof Database }) {
+  return icon ? <svg className="tool-logo" viewBox="0 0 24 24" role="img" aria-hidden="true"><path d={icon.path} /></svg> : Fallback ? <Fallback className="tool-logo" aria-hidden="true" /> : null;
+}
+
+function JourneyVisual({ stage }: { stage: typeof journeyStages[number] }) {
+  const shared = { className: "journey-visual", viewBox: "0 0 180 92", fill: "none", role: "img", "aria-label": `${stage.title} concept visual` };
+  if (stage.number === "01") return <svg {...shared}><path d="M38 19h38v54H38z" stroke="currentColor" /><path d="M48 31h18M48 43h18M48 55h12" stroke="var(--cyan)" /><path d="M92 25l10 10-10 10M109 25l10 10-10 10" stroke="var(--acid)" /><path d="M91 62h40" stroke="currentColor" /><circle cx="136" cy="62" r="7" stroke="var(--cyan)" /><path d="M136 56v12M130 62h12" stroke="var(--cyan)" /></svg>;
+  if (stage.number === "02") return <svg {...shared}><path d="M25 70V25M25 70h135" stroke="currentColor" /><path d="M42 60V47h15v13M68 60V35h15v25M94 60V43h15v17M120 60V29h15v31" fill="rgba(213,243,106,.16)" stroke="var(--acid)" /><path d="M34 39l22-12 21 9 24-18 28 8 22-11" stroke="var(--cyan)" /><circle cx="56" cy="27" r="3" fill="var(--cyan)" /><circle cx="101" cy="18" r="3" fill="var(--cyan)" /><circle cx="151" cy="15" r="3" fill="var(--cyan)" /></svg>;
+  if (stage.number === "03") return <svg {...shared}><rect x="18" y="18" width="25" height="16" rx="2" stroke="var(--cyan)" /><circle cx="31" cy="57" r="9" stroke="var(--acid)" /><path d="M43 26h19M31 34v14M62 26l20 14M62 26l20-12M82 40h22M82 14h22" stroke="currentColor" /><path d="M104 14v52M104 14l16 10M104 40l16 10M104 66l16-10" stroke="var(--acid)" /><circle cx="139" cy="24" r="7" stroke="var(--cyan)" /><path d="M146 24h17" stroke="var(--cyan)" /></svg>;
+  if (stage.number === "04") return <svg {...shared}><g stroke="var(--cyan)"><circle cx="26" cy="24" r="6" /><circle cx="26" cy="46" r="6" /><circle cx="26" cy="68" r="6" /><circle cx="83" cy="20" r="7" /><circle cx="83" cy="46" r="7" /><circle cx="83" cy="72" r="7" /><circle cx="151" cy="46" r="9" /></g><g stroke="var(--acid)"><path d="M32 24l44-4M32 24l44 22M32 46l44-26M32 46h44M32 46l44 26M32 68l44-22M32 68l44 4M90 20l52 26M90 46l52 0M90 72l52-26" /></g><path d="M146 38v16M143 41l6 10M149 41l-6 10" stroke="var(--acid)" /></svg>;
+  if (stage.number === "05") return <svg {...shared}><rect x="16" y="30" width="42" height="28" rx="3" stroke="var(--cyan)" /><path d="M25 41h24M25 48h15" stroke="currentColor" /><circle cx="91" cy="45" r="20" stroke="var(--acid)" /><path d="M91 30v30M76 45h30M81 35l20 20M101 35L81 55" stroke="var(--cyan)" /><path d="M120 28l4 9 9 4-9 4-4 9-4-9-9-4 9-4 4-9M151 59l3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6" stroke="var(--acid)" /></svg>;
+  if (stage.number === "06") return <svg {...shared}><rect x="17" y="33" width="19" height="19" rx="2" stroke="var(--cyan)" /><rect x="42" y="33" width="19" height="19" rx="2" stroke="var(--cyan)" /><rect x="67" y="33" width="19" height="19" rx="2" stroke="var(--cyan)" /><path d="M36 42h6M61 42h6M86 42h20M98 35l9 7-9 7" stroke="var(--acid)" /><path d="M115 25l18 17-18 17M137 25l18 17-18 17" stroke="currentColor" /><circle cx="126" cy="42" r="7" stroke="var(--acid)" /><path d="M122 42h8M126 38v8" stroke="var(--acid)" /></svg>;
+  if (stage.number === "07") return <svg {...shared}><path d="M16 26h32l8 8v32H16z" stroke="var(--cyan)" /><path d="M48 26v10h8M25 44h22M25 53h17" stroke="currentColor" /><path d="M76 30v36M69 37l7-7 7 7M69 59l7 7 7-7" stroke="var(--acid)" /><ellipse cx="120" cy="31" rx="23" ry="8" stroke="var(--cyan)" /><path d="M97 31v31c0 5 46 5 46 0V31M97 47c0 5 46 5 46 0" stroke="var(--cyan)" /><circle cx="158" cy="63" r="8" stroke="var(--acid)" /><path d="M143 63h7" stroke="var(--acid)" /></svg>;
+  if (stage.number === "08") return <svg {...shared}><circle cx="87" cy="44" r="17" stroke="var(--acid)" /><path d="M80 44h14M87 37v14" stroke="var(--acid)" /><circle cx="25" cy="24" r="7" stroke="var(--cyan)" /><circle cx="25" cy="66" r="7" stroke="var(--cyan)" /><circle cx="151" cy="44" r="8" stroke="var(--cyan)" /><path d="M32 24l38 14M32 66l38-14M104 38l39-14M104 50l39 14M151 36v-14" stroke="currentColor" /><path d="M151 22l-5 6M151 22l6 5" stroke="var(--acid)" /></svg>;
+  return <svg {...shared}><path d="M16 27h28v24H16zM58 27h28v24H58zM101 27h28v24h-28zM143 27h21v24h-21z" stroke="var(--cyan)" /><path d="M44 39h14M86 39h15M129 39h14" stroke="var(--acid)" /><path d="M27 59v15M72 59v15M115 59v15M153 59v15M18 74h143" stroke="currentColor" /><circle cx="27" cy="74" r="4" fill="var(--acid)" /><circle cx="72" cy="74" r="4" fill="var(--acid)" /><circle cx="115" cy="74" r="4" fill="var(--acid)" /><circle cx="153" cy="74" r="4" fill="var(--acid)" /></svg>;
+}
 
 export default function Home() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [skillFilter, setSkillFilter] = useState("All");
+  const [expandedSkill, setExpandedSkill] = useState<string | null>(null);
+  const [expandedJourney, setExpandedJourney] = useState("01");
+  const [projectFilter, setProjectFilter] = useState("All");
+  const [selectedProject, setSelectedProject] = useState<typeof featuredProjects[number] | null>(null);
+  const visibleTools = skillFilter === "All" ? skillTools : skillTools.filter((tool) => tool.category === skillFilter);
+  const visibleProjects = projectFilter === "All" ? featuredProjects : featuredProjects.filter((project) => project.category === projectFilter);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main>
+      <nav className="nav shell"><a className="brand" href="#top">AB<span>.</span></a><div className={`nav-links ${menuOpen ? "nav-open" : ""}`}><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#skills" onClick={() => setMenuOpen(false)}>Skills</a><a href="#projects" onClick={() => setMenuOpen(false)}>Projects</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a></div><a className="nav-cta" href="#contact">Let&apos;s talk <ArrowUpRight size={15} /></a><button className="menu-button" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button></nav>
+
+      <section className="hero shell" id="top"><div className="hero-copy"><motion.p className="eyebrow reveal" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .6 }}>DATA / INTELLIGENCE / IMPACT</motion.p><motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, delay: .1 }}>Building useful<br /><em>intelligence</em> from<br />raw data.</motion.h1><motion.p className="hero-description" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .7, delay: .25 }}>I&apos;m Arghya Biswas, a Data Scientist and AI/ML Engineer creating practical systems with Machine Learning, Deep Learning, Generative AI, LLMs, RAG, and Agentic AI.</motion.p><div className="hero-actions"><a className="button button-primary" href="#projects">View my projects <ArrowUpRight size={17} /></a><a className="button button-ghost" href="YOUR_RESUME_URL"><Download size={16} /> Resume</a></div><div className="social-row"><a href="https://github.com/Arghya-B5" aria-label="GitHub"><GithubIcon size={17} /></a><a href="https://www.linkedin.com/in/arghya-biawas-9a418834b" aria-label="LinkedIn"><LinkedinIcon size={17} /></a><a href="mailto:arghyabiswa1947@gmail.com" aria-label="Email"><Mail size={17} /></a><span className="social-line" /><span className="micro-label">Open to opportunities</span></div></div><div className="hero-visual"><div className="visual-caption">01 / PROFILE</div><PortraitFrame /><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="data-point point-one" /><div className="data-point point-two" /><div className="visual-note"><span>Currently exploring</span><strong>Agentic workflows</strong></div></div></section>
+
+      <div className="ticker"><div className="ticker-track">{accentSkills.map((skill) => <span key={skill}>{skill} <i>✦</i></span>)}</div></div>
+
+      <section className="about section shell" id="about"><div className="about-image"><PortraitFrame small /><span className="image-index">02</span></div><div className="about-content"><SectionHeading eyebrow="01 / ABOUT ME" title={<>Curious by nature.<br /><em>Rigorous</em> by practice.</>} /><p>I enjoy converting real-world problems into data-driven and AI-powered solutions. My work sits at the intersection of careful analysis and useful technology: finding the signal, understanding the system, and building something that helps.</p><div className="about-columns"><div><span className="mini-label">01 / DATA SCIENCE</span><p>Data analysis, preprocessing, exploratory analysis, feature engineering, statistics, visualization, and model evaluation.</p></div><div><span className="mini-label">02 / ARTIFICIAL INTELLIGENCE</span><p>Deep learning, computer vision, NLP, Generative AI, LLMs, RAG, vector databases, and AI agents.</p></div></div></div></section>
+
+      <section className="skills section shell" id="skills"><SectionHeading eyebrow="02 / SKILLS & TOOLS" title={<>One toolkit.<br /><em>Many ways</em> to build.</>} copy="Technologies and concepts I use to move from questions to useful data and AI systems." /><div className="skill-filters" role="group" aria-label="Filter skills and tools">{skillFilters.map((filter) => <button className={skillFilter === filter ? "filter-active" : ""} key={filter} onClick={() => { setSkillFilter(filter); setExpandedSkill(null); }}>{filter}</button>)}</div><div className="combined-tool-groups">{skillFilters.slice(1).map((category) => { const categoryTools = visibleTools.filter((tool) => tool.category === category); return categoryTools.length ? <div className="combined-tool-group" key={category}><div className="tool-category-heading"><span>{category}</span><small>{String(categoryTools.length).padStart(2, "0")} cards</small></div><div className="combined-tool-grid">{categoryTools.map((tool) => <button className={`combined-tool-card ${expandedSkill === tool.name ? "tool-expanded" : ""}`} key={tool.name} aria-expanded={expandedSkill === tool.name} onClick={() => setExpandedSkill(expandedSkill === tool.name ? null : tool.name)}><div className="combined-logo-box"><ToolLogo icon={tool.icon} fallback={tool.fallback} /></div><strong>{tool.name}</strong><span>{tool.description}</span></button>)}</div></div> : null; })}</div><div className="mlops-workflow"><div className="tool-category-heading"><span>MLOPS WORKFLOW</span><small>09 steps</small></div><div className="mlops-workflow-line">{mlopsWorkflow.map((step, index) => { const tool = skillTools.find((item) => item.name === step); return <div className="mlops-step" key={step}><b>{String(index + 1).padStart(2, "0")}</b><div className="mlops-node"><ToolLogo icon={tool?.icon} fallback={tool?.fallback} /></div><strong>{step}</strong>{index < mlopsWorkflow.length - 1 && <div className="mlops-connector" />}</div>; })}</div></div></section>
+
+      <section className="workflow section shell"><div className="workflow-head"><SectionHeading eyebrow="03 / METHOD" title={<>From question<br />to <em>clarity.</em></>} /><p className="section-copy">A repeatable data science workflow that keeps the problem, the evidence, and the outcome in view.</p></div><div className="workflow-line">{["Data collection", "Data cleaning", "EDA", "Feature engineering", "Modeling", "Evaluation", "Deployment"].map((step, index) => <div className="workflow-step" key={step}><span>{String(index + 1).padStart(2, "0")}</span><div className="workflow-node" /><strong>{step}</strong>{index < 6 && <div className="workflow-connector" />}</div>)}</div><div className="method-notes"><div><span>01</span><strong>Find the signal</strong><p>Understand the shape, quality, and story behind the data.</p></div><div><span>02</span><strong>Build with intent</strong><p>Choose methods that serve the question, not the other way around.</p></div><div><span>03</span><strong>Measure what matters</strong><p>Evaluate honestly and make the result useful to people.</p></div></div></section>
+
+      <section className="projects section shell" id="projects"><div className="projects-heading"><SectionHeading eyebrow="04 / FEATURED PROJECTS" title={<>Built to be<br /><em>useful.</em></>} /><p className="section-copy">Real projects built to solve practical problems — from computer vision and RAG systems to agentic AI and end-to-end machine learning.</p></div><div className="project-filters" role="group" aria-label="Filter projects">{["All", "Data Science", "Machine Learning", "Deep Learning", "Generative AI", "Agentic AI", "MLOps"].map((filter) => <button className={projectFilter === filter ? "filter-active" : ""} key={filter} onClick={() => setProjectFilter(filter)}>{filter}</button>)}</div><div className="featured-grid">{visibleProjects.map((project, index) => <motion.article className="featured-card" key={project.number} layout initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .15 }} transition={{ delay: index * .06 }} whileHover={{ y: -6, rotateX: 1, rotateY: index % 2 ? -1 : 1 }} onClick={() => setSelectedProject(project)}><div className="project-preview"><span>PROJECT PREVIEW</span><div className="preview-lines"><i /><i /><i /><i /></div><strong>{project.number} / {project.category.toUpperCase()}</strong></div><div className="featured-card-body"><div className="project-type">{project.category.toUpperCase()}</div><h3>{project.title}</h3><h4>{project.subtitle}</h4><p>{project.description}</p><div className="project-techs">{project.technologies.map((tool) => <span className="project-tech" key={tool.name}><ToolLogo icon={tool.icon} fallback={tool.fallback} />{tool.name}</span>)}</div><div className="featured-card-footer"><button className="card-expand" onClick={(event) => { event.stopPropagation(); setSelectedProject(project); }}>View Project <ArrowUpRight size={15} /></button><a href={project.github} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()} aria-label={`Open ${project.title} repository`}><GithubIcon size={17} /></a></div></div></motion.article>)}</div>{selectedProject && <div className="project-modal-backdrop" role="presentation" onClick={() => setSelectedProject(null)}><div className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" onClick={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => setSelectedProject(null)} aria-label="Close project details"><X size={19} /></button><p className="project-type">{selectedProject.type}</p><h3 id="project-modal-title">{selectedProject.title}</h3><h4>{selectedProject.subtitle}</h4><div className="modal-section"><span>OVERVIEW</span><p>{selectedProject.description}</p></div><div className="modal-section"><span>PROBLEM</span><p>{selectedProject.problem}</p></div><div className="modal-section"><span>SOLUTION</span><p>{selectedProject.solution}</p></div><div className="modal-section"><span>KEY FEATURES</span><div className="modal-features">{selectedProject.features.map((feature) => <p key={feature}>{feature}</p>)}</div></div><div className="modal-section"><span>ARCHITECTURE</span><div className="modal-architecture">{selectedProject.architecture.map((step, index) => <div className="modal-step" key={step}><b>{String(index + 1).padStart(2, "0")}</b><strong>{step}</strong>{index < selectedProject.architecture.length - 1 && <ArrowUpRight size={15} />}</div>)}</div></div><div className="modal-section"><span>TECHNOLOGIES</span><div className="project-techs modal-techs">{selectedProject.technologies.map((tool) => <span className="project-tech" key={tool.name}><ToolLogo icon={tool.icon} fallback={tool.fallback} />{tool.name}</span>)}</div></div><a className="button button-primary modal-repo" href={selectedProject.github} target="_blank" rel="noreferrer">View Project <ArrowUpRight size={16} /></a></div></div>}</section>
+
+      <section className="journey section shell"><SectionHeading eyebrow="05 / LEARNING JOURNEY" title={<>Always<br /><em>in motion.</em></>} copy="A progression from core programming foundations to production-minded AI systems. Click a stage to open the concepts behind it." /><div className="journey-timeline">{journeyStages.map((stage, index) => <motion.div className={`journey-stage ${expandedJourney === stage.number ? "journey-stage-active" : ""}`} key={stage.number} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ delay: index * .05 }}><button className="journey-stage-trigger" aria-expanded={expandedJourney === stage.number} onClick={() => setExpandedJourney(expandedJourney === stage.number ? "" : stage.number)}><span className="journey-number">{stage.number}</span><span className="journey-stage-copy"><strong>{stage.title}</strong><small>{stage.subtitle}</small></span><JourneyVisual stage={stage} /><ChevronDown className="journey-chevron" size={17} /></button>{expandedJourney === stage.number && <motion.div className="journey-details" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} transition={{ duration: .3 }}><span>CORE CONCEPTS</span><div>{stage.topics.map((topic) => <p key={topic}>{topic}</p>)}</div></motion.div>}{index < journeyStages.length - 1 && <div className="journey-connector" />}</motion.div>)}</div></section>
+
+      <section className="education section shell"><div><SectionHeading eyebrow="06 / EDUCATION" title={<>The foundation<br />underneath.</>} /></div><div className="education-placeholder"><p className="project-type">EDUCATION</p><h3>B.Tech in Mathematics and Computing</h3><p>Indian Institute of Information Technology, Bhagalpur</p></div></section>
+
+      <section className="contact section shell" id="contact"><div className="contact-copy"><SectionHeading eyebrow="07 / CONTACT" title={<>Let&apos;s make<br /><em>something useful.</em></>} /><p className="section-copy">Open to Data Scientist, Machine Learning Engineer, AI Engineer, Generative AI Engineer, and entry-level AI/ML opportunities.</p><div className="contact-details"><a href="mailto:arghyabiswa1947@gmail.com"><Mail size={17} /> arghyabiswa1947@gmail.com</a><a href="tel:+919883161813"><Phone size={17} /> +91 9883161813</a><a href="https://www.linkedin.com/in/arghya-biawas-9a418834b"><LinkedinIcon size={17} /> LinkedIn</a><a href="https://github.com/Arghya-B5"><GithubIcon size={17} /> GitHub</a></div></div><form className="contact-form" onSubmit={(event) => event.preventDefault()}><label>Name<input type="text" placeholder="Your name" /></label><label>Email<input type="email" placeholder="you@company.com" /></label><label>Message<textarea placeholder="Tell me a little about what you are building..." rows={4} /></label><button className="button button-primary" type="submit">Let&apos;s connect <Send size={16} /></button></form></section>
+
+      <footer className="footer shell"><a className="brand" href="#top">AB<span>.</span></a><p>© 2026 Arghya Biswas<br /><span>Data Scientist · AI/ML Engineer · Generative AI Developer</span></p><div className="footer-links"><a href="https://github.com/Arghya-B5"><GithubIcon size={16} /></a><a href="https://www.linkedin.com/in/arghya-biawas-9a418834b"><LinkedinIcon size={16} /></a><a href="mailto:arghyabiswa1947@gmail.com"><Mail size={16} /></a></div></footer>
+    </main>
   );
 }
